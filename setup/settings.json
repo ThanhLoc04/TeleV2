@@ -1,0 +1,14 @@
+{
+  "devMode": true,
+  "adminOnly": false,
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "language": "en",
+  "prefix": "/",
+  "botname": "TeleV2",
+  "database": {
+    "type": "sqlite"
+  },
+  "owner": [
+    "5492951949"
+  ]
+}
