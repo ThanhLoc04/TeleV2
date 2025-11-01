@@ -1,8 +1,12 @@
+process.noDeprecation = true;
+process.env.NTBA_FIX_350 = '1';
+
 const fs = require('fs');
 const path = require('path');
 const { scriptsUtils } = require('./core/utility/scriptsUtils.js');
 const log = require('./logger/log.js');
 const { login } = require('./core/system/login.js');
+const language = require('./core/utility/language.js');
 
 const settingsPath = path.join(process.cwd(), 'setup/settings.json');
 const vipPath = path.join(process.cwd(), 'setup/vip.json');
@@ -12,12 +16,12 @@ const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
 const vip = JSON.parse(fs.readFileSync(vipPath, 'utf8'));
 const states = JSON.parse(fs.readFileSync(statesPath, 'utf8'));
 
+const utils = require("./core/utility/utils.js");
+global.utils = utils;
+
 global.settings = settings;
 global.vip = vip;
 global.states = states;
-
-// Initialize language AFTER settings are loaded
-const language = require('./core/utility/language.js');
 global.i18n = language;
 
 global.tele = {
@@ -28,11 +32,42 @@ global.tele = {
   events: new Map()
 };
 
+global.db = {
+	allChatData: [],        // Tất cả dữ liệu chat 
+	allUserData: [],        // Tất cả dữ liệu user
+	allGlobalData: [],      // Tất cả dữ liệu global
+
+	chatModel: null,        // Chat model 
+	userModel: null,        // User model
+	globalModel: null,      // Global model
+
+	chatsData: null,        // Chat data controller 
+	usersData: null,        // User data controller
+	globalData: null,       // Global data controller
+
+	receivedTheFirstMessage: {} 
+};
+
+global.client = {
+	cache: {},              
+	database: {
+		creatingChatData: [],      // Mảng đang tạo chat data
+		creatingUserData: [],      // Mảng đang tạo user data
+		creatingGlobalData: []     // Mảng đang tạo global data
+	}
+};
+
+global.temp = {
+	createChatData: [],         
+	createUserData: [],          
+	createChatDataError: []
+};
+
 global.scripts = scriptsUtils;
 
 (async () => {
-  await scriptsUtils();
-  login();
+  const scriptErrors = await scriptsUtils();
+  login(scriptErrors || {});
 })().catch(err => {
   log.error(err);
   process.exit(1);

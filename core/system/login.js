@@ -117,6 +117,20 @@ const login = async (scriptErrors = {}) => {
     return bot;
   });
 
+  // Initialize database connection (use first bot for database operations)
+  let dbInitError = null;
+  let dbType = global.settings?.database?.type || "sqlite";
+  try {
+    const initDatabase = require('../../database/controller/index.js');
+    const dbResult = await initDatabase(bots[0]);
+    if (dbResult && dbResult.databaseType) {
+      dbType = dbResult.databaseType;
+    }
+  } catch (err) {
+    dbInitError = err;
+    // Continue even if database fails (non-critical for startup)
+  }
+
   bots.forEach(bot => listen(bot));
 
   // Display bot info
@@ -142,7 +156,16 @@ const login = async (scriptErrors = {}) => {
   log.info(getText('system', 'prefix'), global.settings.prefix);
   log.info(getText('system', 'language'), global.settings.language); 
   log.info(getText('system', 'botNickName'), global.settings.botname);
-  log.info(getText('system', 'database'), global.settings.database.type); 
+  
+  // Display database info
+  if (!dbInitError) {
+    // Chỉ hiển thị database type nếu không có lỗi
+    log.info(getText('system', 'database'), dbType);
+  } else {
+    // Hiển thị database type và lỗi nếu có
+    log.info(getText('system', 'database'), dbType);
+    log.error('DATABASE', 'Failed to initialize database:', dbInitError);
+  } 
 
   // Display admin bot info
   console.log(gradient(["#f5ab00", "#f5ab00"])(character));
@@ -153,10 +176,9 @@ const login = async (scriptErrors = {}) => {
   // Display loaded commands and events count
   log.info(getText('system', 'loaded'), getText('system', 'loadedCounts', global.tele.commands.size, global.tele.events.size));
 
-  // Display any script loading errors
+  // Display any script loading errors ngay dưới dòng LOADED
   const errorKeys = Object.keys(scriptErrors);
   if (errorKeys.length > 0) {
-    console.log(gradient(["#f5ab00", "#f5ab00"])(character));
     log.error("SCRIPT ERRORS", `Failed to load ${errorKeys.length} script(s):`);
     for (const [fileName, error] of Object.entries(scriptErrors)) {
       log.error("LOAD ERROR", `Error loading ${fileName}: ${error.message}`);
@@ -165,6 +187,11 @@ const login = async (scriptErrors = {}) => {
 
   // Display success message
   log.success(getText('system', 'success'), getText('system', 'ready'));
+  
+  // Display database connection success message (only if no error)
+  if (!dbInitError && dbType === "sqlite") {
+    log.success("SQLITE", "Connected to SQLite database successfully");
+  }
   
   // Display copyright
   console.log(gradient(["#f5ab00", "#f5ab00"])(createLine(getText('system', 'copyrightHeader'))));

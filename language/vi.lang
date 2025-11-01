@@ -1,4 +1,4 @@
-system.helpHint=Vui lòng dùng /help để xem danh sách lệnh.
+﻿system.helpHint=Vui lòng dùng /help để xem danh sách lệnh.
 system.notFoundCmd=Không tìm thấy lệnh \"%1\" trong hệ thống.
 system.missingPrefix=Lệnh \"%1\" yêu cầu prefix. Vui lòng dùng \"%2\" trước tên lệnh.
 system.unneededPrefix=Lệnh \"%1\" không cần prefix. Vui lòng gọi lệnh không có prefix.
@@ -45,3 +45,14 @@ system.ready=Bot đã sẵn sàng nhận tin nhắn!
 system.copyrightHeader=BẢN QUYỀN
 system.copyrightLabel=COPYRIGHT
 system.copyright=TeleV2 được tạo bởi LocDev, vui lòng không bán mã nguồn này hoặc nhận là của bạn. Xin cảm ơn!
+
+module.noExport=Không tìm thấy export trong module
+module.missingConfig=Thiếu thuộc tính config trong module
+module.invalidName=Thiếu hoặc không hợp lệ: config.name trong module
+module.invalidAliases=config.aliases không hợp lệ trong module lệnh
+module.duplicateAliases=Alias bị trùng lặp trong module lệnh
+module.nameInAliases=Tên lệnh cũng xuất hiện trong aliases
+module.missingOnStart=Thiếu phương thức onStart trong module
+module.duplicateCommandName=Tên lệnh "%1" bị trùng lặp
+module.duplicateAliasForCommand=Alias "%1" bị trùng lặp cho lệnh "%2"
+module.duplicateEventName=Tên sự kiện "%1" bị trùng lặp

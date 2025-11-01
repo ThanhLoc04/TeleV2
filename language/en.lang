@@ -1,4 +1,4 @@
-system.helpHint=Please use /help to see the command list.
+﻿system.helpHint=Please use /help to see the command list.
 system.notFoundCmd=Command \"%1\" not found.
 system.missingPrefix=Command \"%1\" requires a prefix. Please use \"%2\" before the command.
 system.unneededPrefix=Command \"%1\" does not need a prefix. Please call without prefix.
@@ -45,4 +45,15 @@ system.ready=Bot is ready to receive messages!
 system.copyrightHeader=COPYRIGHT
 system.copyrightLabel=COPYRIGHT
 system.copyright=TeleV2 created by LocDev, please do not sell this source code or claim it as your own. Thank you!
+
+module.noExport=No export found in module
+module.missingConfig=Missing config property in module
+module.invalidName=Missing or invalid: config.name in module
+module.invalidAliases=Invalid config.aliases in command module
+module.duplicateAliases=Duplicate aliases in command module
+module.nameInAliases=Command name also appears in aliases
+module.missingOnStart=Missing onStart method in module
+module.duplicateCommandName=Duplicate command name "%1"
+module.duplicateAliasForCommand=Duplicate alias "%1" for command "%2"
+module.duplicateEventName=Duplicate event name "%1"
 

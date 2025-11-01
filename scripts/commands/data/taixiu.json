@@ -1,0 +1,121 @@
+{
+  "global": {
+    "history": [
+      {
+        "dice": [
+          3,
+          6,
+          6
+        ],
+        "total": 15,
+        "isTai": true,
+        "betsCount": 0,
+        "timestamp": 1761945881855
+      },
+      {
+        "dice": [
+          2,
+          4,
+          6
+        ],
+        "total": 12,
+        "isTai": true,
+        "betsCount": 0,
+        "timestamp": 1761946006903
+      },
+      {
+        "dice": [
+          2,
+          4,
+          2
+        ],
+        "total": 8,
+        "isTai": false,
+        "betsCount": 0,
+        "timestamp": 1761946175743
+      },
+      {
+        "dice": [
+          4,
+          2,
+          3
+        ],
+        "total": 9,
+        "isTai": false,
+        "betsCount": 0,
+        "timestamp": 1761946225138
+      },
+      {
+        "dice": [
+          5,
+          2,
+          4
+        ],
+        "total": 11,
+        "isTai": true,
+        "betsCount": 0,
+        "timestamp": 1761946874204
+      }
+    ]
+  },
+  "-1002852359492": {
+    "nextNumber": 6,
+    "history": [
+      {
+        "dice": [
+          3,
+          6,
+          6
+        ],
+        "total": 15,
+        "isTai": true,
+        "betsCount": 1,
+        "timestamp": 1761945881854
+      },
+      {
+        "dice": [
+          2,
+          4,
+          6
+        ],
+        "total": 12,
+        "isTai": true,
+        "betsCount": 1,
+        "timestamp": 1761946006902
+      },
+      {
+        "dice": [
+          2,
+          4,
+          2
+        ],
+        "total": 8,
+        "isTai": false,
+        "betsCount": 1,
+        "timestamp": 1761946175742
+      },
+      {
+        "dice": [
+          4,
+          2,
+          3
+        ],
+        "total": 9,
+        "isTai": false,
+        "betsCount": 1,
+        "timestamp": 1761946225138
+      },
+      {
+        "dice": [
+          5,
+          2,
+          4
+        ],
+        "total": 11,
+        "isTai": true,
+        "betsCount": 1,
+        "timestamp": 1761946874203
+      }
+    ]
+  }
+}

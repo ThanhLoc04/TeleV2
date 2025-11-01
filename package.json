@@ -1,18 +1,24 @@
 {
   "name": "tele",
   "version": "1.0.0",
+  "description": "A powerful, modular Telegram bot framework built in Node.js.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
   "author": "LocDev",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "axios": "^1.13.0",
     "fs-extra": "^11.3.2",
     "gradient-string": "^3.0.0",
+    "lodash": "^4.17.21",
     "moment-timezone": "^0.6.0",
-    "node-telegram-bot-api": "^0.66.0"
+    "node-telegram-bot-api": "^0.66.0",
+    "ora": "^8.2.0",
+    "sequelize": "^6.37.3",
+    "sharp": "^0.33.5",
+    "sqlite3": "^5.1.7",
+    "yt-search": "^2.13.1"
   }
 }
