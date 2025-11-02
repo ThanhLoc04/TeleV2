@@ -15,18 +15,31 @@ module.exports = {
     vi: {
       onlyOwner: "❌ Chỉ chủ bot mới có quyền sử dụng lệnh này.",
       restarting: "🔄 Đang khởi động lại bot...",
-      restartError: "❌ Không thể khởi động lại: "
+      restartError: "❌ Không thể khởi động lại: ",
+      restarted: "✅ Bot đã khởi động lại thành công!"
     },
     en: {
       onlyOwner: "❌ Only bot owner can use this command.",
       restarting: "🔄 Restarting bot...",
-      restartError: "❌ Unable to restart: "
+      restartError: "❌ Unable to restart: ",
+      restarted: "✅ Bot has been restarted successfully!"
     }
   },
 
-  onStart: async ({ response, msg }) => {
+  onStart: async ({ response, msg, chatId }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language;
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     try {
       const userId = msg.from.id;
       const ownersList = Array.isArray(global.settings.owner) ? global.settings.owner : [];
@@ -34,6 +47,26 @@ module.exports = {
       
       if (!isOwner) {
         return response.reply(cur.onlyOwner || "");
+      }
+
+      // Lưu thông tin restart để gửi thông báo sau khi bot khởi động lại
+      try {
+        if (global.db?.globalData && chatId) {
+          const restartInfo = {
+            chatId: String(chatId),
+            userId: String(msg.from.id),
+            userName: `${msg.from.first_name || ''} ${msg.from.last_name || ''}`.trim() || msg.from.username || 'User',
+            timestamp: Date.now()
+          };
+          // Tạo hoặc cập nhật thông tin restart
+          if (await global.db.globalData.existsSync('restartNotification')) {
+            await global.db.globalData.set('restartNotification', restartInfo, 'data');
+          } else {
+            await global.db.globalData.create('restartNotification', { data: restartInfo });
+          }
+        }
+      } catch (err) {
+        console.error('Error saving restart notification:', err);
       }
 
       await response.reply(cur.restarting || "");

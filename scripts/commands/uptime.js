@@ -40,11 +40,23 @@ module.exports = {
     }
   },
 
-  onStart: async ({ response, msg, bot }) => {
+  onStart: async ({ response, msg, bot, chatId }) => {
     const os = require('os');
     const moment = require('moment-timezone');
+    
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language;
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
 
     const { timeZone = 'UTC' } = global.settings || {};
 

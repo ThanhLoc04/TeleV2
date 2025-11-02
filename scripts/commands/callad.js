@@ -59,8 +59,19 @@ module.exports = {
   },
 
   onStart: async ({ bot, response, msg, chatId, args }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language;
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     try {
       const ownersList = Array.isArray(global.settings?.owner)
         ? global.settings.owner.map(String)
@@ -167,8 +178,19 @@ module.exports = {
     const text = msg.text || msg.caption;
     try {
       if (text) {
+        // Lấy ngôn ngữ từ chat settings của target chat hoặc global settings
+        let language = global.settings?.language || 'en';
+        try {
+          if (targetChatId && global.db?.chatsData) {
+            const chatData = await global.db.chatsData.get(targetChatId);
+            if (chatData?.settings?.language) {
+              language = chatData.settings.language;
+            }
+          }
+        } catch {}
+
         const pack = module.exports.lang || {};
-        const cur = pack[(global.settings && global.settings.language) || 'vi'] || pack.vi || pack.en || {};
+        const cur = pack[language] || pack.vi || pack.en || {};
         const content = `${cur.adminReply || 'Reply:'}\n${text}`;
         await bot.sendMessage(targetChatId, content, {
           reply_to_message_id: typeof targetMessageId === 'number' ? targetMessageId : undefined,
@@ -179,8 +201,19 @@ module.exports = {
       // Nếu không có text -> forward nguyên bản (ảnh, voice, tài liệu...)
       await bot.forwardMessage(targetChatId, msg.chat.id, msg.message_id);
     } catch (err) {
+      // Lấy ngôn ngữ từ chat settings của target chat hoặc global settings
+      let language = global.settings?.language || 'en';
+      try {
+        if (targetChatId && global.db?.chatsData) {
+          const chatData = await global.db.chatsData.get(targetChatId);
+          if (chatData?.settings?.language) {
+            language = chatData.settings.language;
+          }
+        }
+      } catch {}
+
       const pack = module.exports.lang || {};
-      const cur = pack[(global.settings && global.settings.language) || 'vi'] || pack.vi || pack.en || {};
+      const cur = pack[language] || pack.vi || pack.en || {};
       await response.reply(`${cur.cannotSendReply || ''}${err.message}`.trim());
     }
   }

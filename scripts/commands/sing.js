@@ -170,9 +170,20 @@ module.exports = {
     }
   },
 
-  onStart: async ({ response, args }) => {
+  onStart: async ({ response, args, chatId }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language;
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     
     try {
       // Xác định type (audio hoặc video)
@@ -256,8 +267,19 @@ module.exports = {
   },
 
   onReply: async ({ bot, response, msg, data, replyMsg, chatId }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language || 'en';
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     
     try {
       // Kiểm tra data có hợp lệ không

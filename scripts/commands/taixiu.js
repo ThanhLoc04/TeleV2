@@ -769,8 +769,19 @@ module.exports = {
   },
 
   onStart: async ({ bot, response, msg, chatId, args }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language;
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     
     try {
       const table = getOrCreateTable(chatId);
@@ -870,8 +881,19 @@ module.exports = {
   },
 
   onChat: async ({ bot, response, msg, chatId, args }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language || 'en';
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     
     try {
       const table = chatTables.get(chatId);

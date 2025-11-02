@@ -46,16 +46,38 @@ module.exports = {
   },
 
   // Khi người dùng gọi lệnh thủ công (ví dụ: /autodown)
-  onStart: async ({ response }) => {
+  onStart: async ({ response, chatId }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language;
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     await response.reply(cur.prompt || "");
   },
 
   // Khi người dùng gửi tin nhắn bất kỳ trong nhóm
   onChat: async ({ bot, response, msg, chatId, args }) => {
+    // Lấy ngôn ngữ từ chat settings hoặc global settings
+    let language = global.settings?.language;
+    try {
+      if (chatId && global.db?.chatsData) {
+        const chatData = await global.db.chatsData.get(chatId);
+        if (chatData?.settings?.language) {
+          language = chatData.settings.language;
+        }
+      }
+    } catch {}
+
     const pack = module.exports.lang || {};
-    const cur = pack[global.settings.language] || pack.vi || pack.en || {};
+    const cur = pack[language] || pack.vi || pack.en || {};
     try {
       const text = (msg.text || msg.caption || "").trim();
       if (!text) return;
@@ -89,9 +111,9 @@ module.exports = {
         medias.find(m => m.type === "video");
 
       if (images.length > 0) {
-        await response.reply(caption, { parse_mode: "HTML" });
         const album = images.map(img => ({ type: "photo", media: img.url }));
         await response.mediaGroup(album);
+        await response.reply(caption, { parse_mode: "HTML" });
       } else if (video) {
         await response.video(video.url, { caption, parse_mode: "HTML" });
       } else {

@@ -18,7 +18,7 @@ module.exports = {
 
     lang: {
         vi: {
-            listHeader: '❏───(DANH SÁCH LỆNH)─── ⭓',
+            listHeader: '❏───DANH SÁCH LỆNH─── ⭓',
             categories: {
                 'system': 'HỆ THỐNG',
                 'utility': 'TIỆN ÍCH',
@@ -48,7 +48,7 @@ module.exports = {
             prefixLabel: '🔧 <b>Prefix:</b> '
         },
         en: {
-            listHeader: '❏───(COMMANDS)─── ⭓',
+            listHeader: '❏───COMMANDS─── ⭓',
             categories: {
                 'system': 'SYSTEM',
                 'utility': 'UTILITY',
@@ -87,7 +87,19 @@ module.exports = {
               .replace(/>/g, '&gt;')
               .replace(/"/g, '&quot;');
             const { commands } = global.tele;
-            const { prefix, language } = global.settings;
+            const { prefix } = global.settings;
+            
+            // Lấy ngôn ngữ từ chat settings hoặc global settings
+            let language = global.settings?.language;
+            try {
+              if (chatId && global.db?.chatsData) {
+                const chatData = await global.db.chatsData.get(chatId);
+                if (chatData?.settings?.language) {
+                  language = chatData.settings.language;
+                }
+              }
+            } catch {}
+            
             const text = module.exports.lang[language] || module.exports.lang.vi;
 
             const senderID = String(msg.from.id);
@@ -117,7 +129,7 @@ module.exports = {
                 for (const [cat, cmds] of Object.entries(categories)) {
                     if (cmds.length > 0) {
                         const catName = text.categories[cat] || cat.toUpperCase();
-                        helpText += `\n❏───(${catName})─── ⭔\n`;
+                        helpText += `\n❏───${catName}─── ⭔\n`;
 
                         const names = cmds.map(cmd => cmd.config.name);
                         for (let i = 0; i < names.length; i += 3)

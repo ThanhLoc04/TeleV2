@@ -1,5 +1,5 @@
 {
-  "devMode": true,
+  "devMode": false,
   "adminOnly": false,
   "timeZone": "Asia/Ho_Chi_Minh",
   "language": "en",
@@ -9,6 +9,11 @@
     "type": "sqlite"
   },
   "owner": [
-    "5492951949"
-  ]
+    "5492951949",
+    "6801339236"
+  ],
+  "momo": {
+    "phone": "0372893007",
+    "uidAdmin": "5492951949"
+  }
 }

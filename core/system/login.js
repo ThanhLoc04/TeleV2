@@ -200,6 +200,76 @@ const login = async (scriptErrors = {}) => {
   );
   console.log(gradient(["#f5ab00", "#f5ab00"])(character));
 
+  // Kiểm tra và gửi thông báo restart nếu có
+  if (!dbInitError && global.db?.globalData) {
+    try {
+      const restartInfo = await global.db.globalData.get('restartNotification', 'data');
+      if (restartInfo && restartInfo.chatId) {
+        const chatId = restartInfo.chatId;
+        // Tìm bot phù hợp để gửi (cho group/supergroup)
+        let targetBot = bots[0]; // Mặc định dùng bot đầu tiên
+        if (chatId.startsWith('-') || Math.abs(Number(chatId)) !== Number(chatId)) {
+          // Nếu là group/supergroup, tìm bot được assign
+          const assignedIndex = Math.abs(Number(chatId)) % bots.length;
+          targetBot = bots[assignedIndex] || bots[0];
+        }
+
+        // Lấy ngôn ngữ từ chat settings để gửi thông báo đúng ngôn ngữ
+        let language = global.settings?.language || 'vi';
+        try {
+          if (global.db?.chatsData) {
+            const chatData = await global.db.chatsData.get(chatId);
+            if (chatData?.settings?.language) {
+              language = chatData.settings.language;
+            }
+          }
+        } catch {}
+
+        // Lấy message từ restart command lang hoặc fallback
+        let message;
+        try {
+          const restartCmd = global.tele?.commands?.get('restart');
+          if (restartCmd?.lang) {
+            const pack = restartCmd.lang;
+            const cur = pack[language] || pack.vi || pack.en || {};
+            message = cur.restarted || "✅ Bot has been restarted successfully!";
+          } else {
+            const messages = {
+              vi: "✅ Bot đã khởi động lại thành công!",
+              en: "✅ Bot has been restarted successfully!"
+            };
+            message = messages[language] || messages.vi;
+          }
+        } catch {
+          const messages = {
+            vi: "✅ Bot đã khởi động lại thành công!",
+            en: "✅ Bot has been restarted successfully!"
+          };
+          message = messages[language] || messages.vi;
+        }
+
+        // Delay một chút để đảm bảo bot đã sẵn sàng
+        setTimeout(async () => {
+          try {
+            await targetBot.sendMessage(chatId, message);
+            // Xóa thông tin restart sau khi đã gửi
+            await global.db.globalData.remove('restartNotification');
+          } catch (err) {
+            // Ignore lỗi gửi message (có thể chat không tồn tại nữa)
+            console.error('Error sending restart notification:', err.message);
+            // Vẫn xóa để không cố gửi lại lần sau
+            try {
+              await global.db.globalData.remove('restartNotification');
+            } catch {}
+          }
+        }, 2000);
+      }
+    } catch (err) {
+      // Ignore lỗi nếu không tìm thấy restart info hoặc lỗi database
+      console.error('Error checking restart notification:', err.message);
+    }
+  }
+
   return bots;
 };
 
