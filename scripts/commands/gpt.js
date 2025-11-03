@@ -109,7 +109,6 @@ module.exports = {
       let apiResponse;
       try {
         apiResponse = await axios.get(apiUrl, {
-          timeout: 60000, // 60 giây timeout
           headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
           }
@@ -260,7 +259,6 @@ module.exports = {
     let apiResponse;
     try {
       apiResponse = await axios.get(apiUrl, {
-        timeout: 60000,
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
         }
