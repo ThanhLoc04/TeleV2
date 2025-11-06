@@ -74,9 +74,8 @@ module.exports = {
     if (data.status !== "ok" || !data.downloadLink) {
       return response.reply(cur.fetchFailed || "");
     }
-
-    const caption = `${cur.titleLabel} <b>${data.title || cur.na}</b>\n${cur.videoIdLabel} ${data.videoId || cur.na}\n${cur.sizeLabel} ${data.size || cur.na}\n${cur.qualityLabel} ${data.quality || cur.na}`;
-
+    const caption = `${cur.titleLabel} <b>${data.title || cur.na}</b>\n${cur.authorLabel} ${data.author || cur.na}\n${cur.videoIdLabel} ${data.videoId || cur.na}\n${cur.sizeLabel} ${data.size || cur.na}\n${cur.qualityLabel} ${data.quality || cur.na}`;
+    
     const streamResponse = await axios({
       method: 'GET',
       url: data.downloadLink,
@@ -289,3 +288,4 @@ module.exports = {
     }
   }
 };
+
