@@ -5,7 +5,7 @@ module.exports = {
   config: {
     name: "sing",
     aliases: ["song", "music"],
-    version: "3.4",
+    version: "3.4.1",
     author: "LocDev",
     description: "Phát audio/video từ YouTube sử dụng TheOne API",
     prefix: true,
@@ -288,4 +288,5 @@ module.exports = {
     }
   }
 };
+
 
