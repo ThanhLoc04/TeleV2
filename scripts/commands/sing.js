@@ -5,7 +5,7 @@ module.exports = {
   config: {
     name: "sing",
     aliases: ["song", "music"],
-    version: "3.3",
+    version: "3.4",
     author: "LocDev",
     description: "Phát audio/video từ YouTube sử dụng TheOne API",
     prefix: true,
@@ -103,6 +103,8 @@ module.exports = {
   },
 
   onStart: async ({ response, args, chatId }) => {
+    const startTime = process.hrtime.bigint();
+    
     let language = global.settings?.language;
     try {
       if (chatId && global.db?.chatsData) {
@@ -135,7 +137,9 @@ module.exports = {
 
       await response.action("typing");
       const searchUrl = `http://theone-api-3416.ddnsgeek.com:3040/search?q=${encodeURIComponent(songName)}&num=10`;
+      const apiStartTime = process.hrtime.bigint();
       const searchRes = await axios.get(searchUrl, { timeout: 10000 });
+      const apiTime = process.hrtime.bigint() - apiStartTime;
       const results = searchRes.data.results || [];
 
       if (!results.length) {
@@ -164,7 +168,9 @@ module.exports = {
         parse_mode: "HTML"
       }));
 
+      const thumbnailsStartTime = process.hrtime.bigint();
       const sentMessages = await response.mediaGroup(mediaGroup);
+      const thumbnailsTime = process.hrtime.bigint() - thumbnailsStartTime;
       
       if (sentMessages && sentMessages.length > 0 && global.tele?.replies) {
         const firstMessageId = sentMessages[0].message_id;
@@ -179,6 +185,13 @@ module.exports = {
           messageIds: allMessageIds
         });
       }
+
+      const totalTime = process.hrtime.bigint() - startTime;
+      
+      const toMs = (time) => Number(time) / 1e6;
+      console.log(`[SING] API fetch time: ${toMs(apiTime).toFixed(2)} ms`);
+      console.log(`[SING] Thumbnails send time: ${toMs(thumbnailsTime).toFixed(2)} ms`);
+      console.log(`[SING] Total command time: ${toMs(totalTime).toFixed(2)} ms`);
 
     } catch (err) {
       console.error("Sing command error:", err);
